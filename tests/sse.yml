@@ -6,6 +6,6 @@ tests:
           url: http://localhost:8080
           timeout: 10000
           check:
-            - id: 'message'
+            - id: "message"
               jsonpath:
                 $.hello: "world"

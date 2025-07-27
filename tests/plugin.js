@@ -1,28 +1,28 @@
-const { checkResult } = require('./../dist/matcher')
+const { checkResult } = require("./../dist/matcher");
 
-function f (
+function f(
   { params, check },
   captures,
   cookies,
   schemaValidator,
   options,
-  config
+  config,
 ) {
   const stepResult = {
-    type: '@yourcompany/plugin',
-  }
+    type: "@yourcompany/plugin",
+  };
 
   if (check) {
-    stepResult.checks = {}
+    stepResult.checks = {};
 
     if (check.reply) {
-      stepResult.checks['reply'] = checkResult(params.hello, check.reply)
+      stepResult.checks["reply"] = checkResult(params.hello, check.reply);
     }
   }
 
-  return stepResult
+  return stepResult;
 }
 
 module.exports = {
-  default: f
-}
+  default: f,
+};

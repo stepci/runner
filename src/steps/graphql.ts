@@ -1,10 +1,10 @@
-import Ajv from 'ajv'
-import { CookieJar } from 'tough-cookie'
-import { CapturesStorage } from '../utils/runner'
-import { WorkflowConfig, WorkflowOptions } from '..'
-import runHTTPStep, { HTTPStepBase, HTTPStepGraphQL } from './http'
+import Ajv from "ajv";
+import { CookieJar } from "tough-cookie";
+import { CapturesStorage } from "../utils/runner";
+import { WorkflowConfig, WorkflowOptions } from "..";
+import runHTTPStep, { HTTPStepBase, HTTPStepGraphQL } from "./http";
 
-export type GraphQLStep = HTTPStepGraphQL & HTTPStepBase
+export type GraphQLStep = HTTPStepGraphQL & HTTPStepBase;
 
 export default async function (
   params: GraphQLStep,
@@ -12,7 +12,7 @@ export default async function (
   cookies: CookieJar,
   schemaValidator: Ajv,
   options?: WorkflowOptions,
-  config?: WorkflowConfig
+  config?: WorkflowConfig,
 ) {
   return runHTTPStep(
     {
@@ -26,6 +26,6 @@ export default async function (
     cookies,
     schemaValidator,
     options,
-    config
-  )
+    config,
+  );
 }

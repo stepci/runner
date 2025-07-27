@@ -1,133 +1,149 @@
-import got from 'got'
-import { StepFile, TryFileOptions, tryFile } from './files'
+import got from "got";
+import { StepFile, TryFileOptions, tryFile } from "./files";
 
 export type Credential = {
   basic?: {
-    username: string
-    password: string
-  }
+    username: string;
+    password: string;
+  };
   bearer?: {
-    token: string
-  }
+    token: string;
+  };
   oauth?: {
-    endpoint: string
-    client_id: string
-    client_secret: string
-    audience?: string
-  }
+    endpoint: string;
+    client_id: string;
+    client_secret: string;
+    audience?: string;
+  };
   certificate?: {
-    ca?: string | StepFile
-    cert?: string | StepFile
-    key?: string | StepFile
-    passphrase?: string
-  }
+    ca?: string | StepFile;
+    cert?: string | StepFile;
+    key?: string | StepFile;
+    passphrase?: string;
+  };
   tls?: {
-    rootCerts?: string | StepFile
-    privateKey?: string | StepFile
-    certChain?: string | StepFile
-  }
-}
+    rootCerts?: string | StepFile;
+    privateKey?: string | StepFile;
+    certChain?: string | StepFile;
+  };
+};
 
 export type CredentialsStorage = {
-  [key: string]: Credential
-}
+  [key: string]: Credential;
+};
 
 type OAuthClientConfig = {
-  endpoint: string
-  client_id: string
-  client_secret: string
-  audience?: string
-}
+  endpoint: string;
+  client_id: string;
+  client_secret: string;
+  audience?: string;
+};
 
 export type OAuthResponse = {
-  access_token: string
-  expires_in: number
-  token_type: string
-}
+  access_token: string;
+  expires_in: number;
+  token_type: string;
+};
 
 export type HTTPCertificate = {
-  certificate?: string | Buffer
-  key?: string | Buffer
-  certificateAuthority?: string | Buffer
-  passphrase?: string
-}
+  certificate?: string | Buffer;
+  key?: string | Buffer;
+  certificateAuthority?: string | Buffer;
+  passphrase?: string;
+};
 
 export type TLSCertificate = {
-  rootCerts?: string | Buffer
-  privateKey?: string | Buffer
-  certChain?: string | Buffer
-}
+  rootCerts?: string | Buffer;
+  privateKey?: string | Buffer;
+  certChain?: string | Buffer;
+};
 
-export async function getOAuthToken (clientConfig: OAuthClientConfig): Promise<OAuthResponse> {
-  return await got.post(clientConfig.endpoint, {
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      grant_type: 'client_credentials',
-      client_id: clientConfig.client_id,
-      client_secret: clientConfig.client_secret,
-      audience: clientConfig.audience
+export async function getOAuthToken(
+  clientConfig: OAuthClientConfig,
+): Promise<OAuthResponse> {
+  return (await got
+    .post(clientConfig.endpoint, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        grant_type: "client_credentials",
+        client_id: clientConfig.client_id,
+        client_secret: clientConfig.client_secret,
+        audience: clientConfig.audience,
+      }),
     })
-  })
-  .json() as OAuthResponse
+    .json()) as OAuthResponse;
 }
 
-export async function getAuthHeader (credential: Credential): Promise<string | undefined> {
+export async function getAuthHeader(
+  credential: Credential,
+): Promise<string | undefined> {
   if (credential.basic) {
-    return 'Basic ' + Buffer.from(credential.basic.username + ':' + credential.basic.password).toString('base64')
+    return (
+      "Basic " +
+      Buffer.from(
+        credential.basic.username + ":" + credential.basic.password,
+      ).toString("base64")
+    );
   }
 
   if (credential.bearer) {
-    return 'Bearer ' + credential.bearer.token
+    return "Bearer " + credential.bearer.token;
   }
 
   if (credential.oauth) {
-    const { access_token } = await getOAuthToken(credential.oauth)
-    return 'Bearer ' + access_token
+    const { access_token } = await getOAuthToken(credential.oauth);
+    return "Bearer " + access_token;
   }
 }
 
-export async function getClientCertificate (certificate: Credential['certificate'], options?: TryFileOptions): Promise<HTTPCertificate | undefined> {
+export async function getClientCertificate(
+  certificate: Credential["certificate"],
+  options?: TryFileOptions,
+): Promise<HTTPCertificate | undefined> {
   if (certificate) {
-    const cert: HTTPCertificate = {}
+    const cert: HTTPCertificate = {};
 
     if (certificate.cert) {
-      cert.certificate = await tryFile(certificate.cert, options)
+      cert.certificate = await tryFile(certificate.cert, options);
     }
 
     if (certificate.key) {
-      cert.key = await tryFile(certificate.key, options)
+      cert.key = await tryFile(certificate.key, options);
     }
 
     if (certificate.ca) {
-      cert.certificateAuthority = await tryFile(certificate.ca, options)
+      cert.certificateAuthority = await tryFile(certificate.ca, options);
     }
 
     if (certificate.passphrase) {
-      cert.passphrase = certificate.passphrase
+      cert.passphrase = certificate.passphrase;
     }
 
-    return cert
+    return cert;
   }
 }
 
-export async function getTLSCertificate (certificate: Credential['tls'], options?: TryFileOptions): Promise<TLSCertificate | undefined> {
+export async function getTLSCertificate(
+  certificate: Credential["tls"],
+  options?: TryFileOptions,
+): Promise<TLSCertificate | undefined> {
   if (certificate) {
-    const tlsConfig: TLSCertificate = {}
+    const tlsConfig: TLSCertificate = {};
 
     if (certificate.rootCerts) {
-      tlsConfig.rootCerts = await tryFile(certificate.rootCerts, options)
+      tlsConfig.rootCerts = await tryFile(certificate.rootCerts, options);
     }
 
     if (certificate.privateKey) {
-      tlsConfig.privateKey = await tryFile(certificate.privateKey, options)
+      tlsConfig.privateKey = await tryFile(certificate.privateKey, options);
     }
 
     if (certificate.certChain) {
-      tlsConfig.certChain = await tryFile(certificate.certChain, options)
+      tlsConfig.certChain = await tryFile(certificate.certChain, options);
     }
 
-    return tlsConfig
+    return tlsConfig;
   }
 }

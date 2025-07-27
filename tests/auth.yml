@@ -6,6 +6,6 @@ tests:
           url: https://httpbin.org/basic-auth/hello/world
           method: GET
           auth:
-            $ref: '#/components/credentials/example'
+            $ref: "#/components/credentials/example"
           check:
             status: 200
